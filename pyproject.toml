@@ -1,0 +1,50 @@
+[project]
+name = "projhub"
+version = "1.0.0"
+description = "Local project inventory, reviewed cleanup and verified backups for macOS and Windows"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "httpx>=0.28,<1",
+    "keyring>=25,<27",
+    "jinja2>=3.1,<4",
+    "psutil>=6,<9",
+    "python-dotenv>=1,<2",
+    "pyyaml>=6,<7",
+    "uvicorn>=0.34,<1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<11",
+    "pytest-asyncio>=0.25,<2",
+    "ruff>=0.11,<1",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 105
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+ignore = ["B008"]
+
+[project.scripts]
+projhub = "app.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = "app"
+source-include = ["config.example.yaml", "README.zh-CN.md", "LICENSE", "CHANGELOG.md"]

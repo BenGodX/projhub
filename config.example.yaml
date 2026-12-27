@@ -1,0 +1,34 @@
+# Copy to config.yaml, or run "projhub init". Use dedicated project folders.
+roots:
+  Projects: ~/Projects
+  # Windows: 'D:/Development'
+  # macOS: ~/Documents/Development
+max_depth: 8
+ignore_dirs: [.Trash, .cache, .idea, .vscode, .svn]
+# Exact project-relative paths or absolute paths. Only soft name hints can be waived.
+secret_ignore_paths: []
+# Optional. Do not put the destination under a scan root.
+archive: null
+# macOS example
+# archive:
+#   label: Project vault
+#   mount: /Volumes/ProjectVault
+#   uuid: 'REPLACE-WITH-VOLUME-UUID'
+#   base: Backups/ProjectsHub
+# Windows example (use the serial from the wizard)
+# archive:
+#   label: Project vault
+#   mount: 'E:/'
+#   uuid: '1234-ABCD'
+#   base: Backups/ProjectsHub
+toolchains: {}
+# toolchains:
+#   Gradle: ~/.gradle
+#   Android SDK: ~/Library/Android/sdk
+#   Windows SDK: '~/AppData/Local/Android/Sdk'
+thresholds:
+  clean_mb: 100
+  idle_days: 30
+  cold_mb: 300
+  git_mb: 100
+  toolchain_mb: 2048

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="projhub-token" content="{{ token }}">
+  <title>ProjHub · 项目总览</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+  <script type="module" src="/static/actions.js"></script>
+</head>
+<body>
+  <aside>
+    <a class="brand" href="/">
+      <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+        <rect width="36" height="36" rx="11" fill="currentColor"/>
+        <path d="M7 13l11-6 11 6-11 6z" fill="white"/>
+        <path d="M7 18l11 6 11-6M7 23l11 6 11-6" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      ProjHub
+    </a>
+    <nav aria-label="主导航">
+      <small>工作区</small>
+      <a href="/" data-icon="grid">总览</a>
+      <a href="/projects" data-icon="folder">项目与 Git</a>
+      <a href="/sync" data-icon="sync">备份与同步</a>
+      <a href="/trash" data-icon="trash" id="trash-link">回收站<span id="trash-badge" aria-live="polite">—</span></a>
+      <small>系统</small>
+      <a href="/toolchains" data-icon="box">开发工具链</a>
+      <a href="/jobs" data-icon="list">任务日志</a>
+    </nav>
+    <footer><span data-icon="shield">本机服务</span><small id="host"></small></footer>
+  </aside>
+  <main>
+    <header>
+      <div><h1></h1><small id="last" aria-live="polite">正在读取巡检结果…</small></div>
+      <button class="primary" id="scan" data-icon="scan">全量扫描</button>
+    </header>
+    <div id="errors" role="alert"></div>
+    <div id="status"></div>
+    <div id="page" aria-live="polite"></div>
+  </main>
+  <dialog id="drawer" aria-labelledby="project-title">
+    <div class="drawer-title">
+      <h2 id="project-title">项目详情</h2>
+      <button aria-label="关闭" data-icon="close" id="close"></button>
+    </div>
+    <div id="detail"></div>
+  </dialog>
+  <dialog id="action-dialog" aria-labelledby="action-title">
+    <div class="drawer-title">
+      <h2 id="action-title">预览操作</h2>
+      <button aria-label="关闭" data-icon="close" id="action-close"></button>
+    </div>
+    <div id="action-body"></div>
+    <div id="action-buttons"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
