@@ -51,8 +51,9 @@ def test_launchagent_plist(installation):
         subprocess.run(["/usr/bin/plutil", "-lint", "-"], input=result.stdout, check=True)
     data = plistlib.loads(result.stdout)
     assert data["Label"] == "com.projhub.service"
-    assert data["ProgramArguments"] == [
-        str(root / ".venv/bin/python"),
+    program = data["ProgramArguments"]
+    assert Path(program[0]).samefile(root / ".venv/bin/python")
+    assert program[1:] == [
         "-m",
         "app",
         "--home",

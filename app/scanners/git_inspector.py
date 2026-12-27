@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from app.platform import fs
-from app.platform.git_runtime import GitUnavailable, git_command, git_environment
+from app.platform.git_runtime import GitUnavailable, git_command, git_environment, host_safe_config
 
 
 def _git(path, *args, data=None, ok=(0,)):
@@ -127,10 +127,15 @@ def inspect_git(project, roots):
         keys = _git(path, "config", "--includes", "--name-only", "--list", "-z").decode(
             "utf-8", "replace"
         )
+        key_list = [k for k in keys.split("\0") if k]
+        local_keys = {k.lower() for k in key_list}
         overrides = []
-        for key in keys.split("\0"):
+        for key in key_list:
             if key.startswith("filter.") and key.endswith((".process", ".clean")):
                 overrides.extend(["-c", f"{key}="])
+        for key, value in host_safe_config().items():
+            if key not in local_keys:
+                overrides.extend(["-c", f"{key}={value}"])
         raw = _git(
             path,
             *overrides,

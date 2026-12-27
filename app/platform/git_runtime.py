@@ -1,8 +1,16 @@
 """Git invocation shared by read-only checks, local commits and explicit HTTPS sync."""
 
+import functools
 import os
 import shutil
+import subprocess
 from pathlib import Path, PurePath
+
+SAFE_HOST_KEYS = {
+    "core.autocrlf": frozenset({"true", "false", "input"}),
+    "core.eol": frozenset({"lf", "crlf", "native"}),
+    "core.longpaths": frozenset({"true", "false"}),
+}
 
 
 class GitUnavailable(ValueError):
@@ -38,6 +46,67 @@ def git_environment(worktree: Path | None = None, *, https=False, windows=None):
     if worktree is not None:
         env.update(GIT_DIR=(worktree / ".git").as_posix(), GIT_WORK_TREE=worktree.as_posix())
     return env
+
+
+@functools.lru_cache(maxsize=4)
+def _read_host_safe_config(
+    executable: str, env_items: tuple[tuple[str, str], ...]
+) -> tuple[tuple[str, str], ...]:
+    env = dict(env_items)
+    found: dict[str, str] = {}
+    for scope in ("--system", "--global"):
+        try:
+            proc = subprocess.run(
+                [executable, "config", scope, "--list", "-z"],
+                capture_output=True,
+                timeout=5,
+                env=env,
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if proc.returncode != 0:
+            continue
+        for entry in proc.stdout.split(b"\0"):
+            if not entry:
+                continue
+            key_b, sep, val_b = entry.partition(b"\n")
+            if not sep:
+                continue
+            key = key_b.decode("utf-8", "replace").strip().lower()
+            val = val_b.decode("utf-8", "replace").strip().lower()
+            allowed = SAFE_HOST_KEYS.get(key)
+            if allowed and val in allowed:
+                found[key] = val
+    return tuple(sorted(found.items()))
+
+
+def host_safe_config() -> dict[str, str]:
+    """Read only safe, non-executable host Git settings (e.g. Windows core.autocrlf)."""
+    try:
+        executable = git_executable()
+    except GitUnavailable:
+        return {}
+    keys = (
+        "PATH",
+        "HOME",
+        "USERPROFILE",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "XDG_CONFIG_HOME",
+        "SYSTEMROOT",
+        "SYSTEMDRIVE",
+        "COMSPEC",
+        "PATHEXT",
+        "WINDIR",
+        "TEMP",
+        "TMP",
+    )
+    env = {k: os.environ[k] for k in keys if k in os.environ}
+    env.update(LC_ALL="C", GIT_TERMINAL_PROMPT="0")
+    return dict(_read_host_safe_config(executable, tuple(sorted(env.items()))))
+
+
+host_safe_config.cache_clear = _read_host_safe_config.cache_clear
 
 
 def git_command(*args):
